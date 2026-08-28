@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+  body {
+    background-color: #FFFEF0;
+    color: #0f0f0f;
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  /* Comic card — thick border + offset shadow */
+  .comic-card {
+    background: #ffffff;
+    border: 2.5px solid #0f0f0f;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0px #0f0f0f;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .comic-card:hover {
+    box-shadow: 6px 6px 0px #0f0f0f;
+    transform: translate(-1px, -1px);
+  }
+
+  /* Halftone dot background */
+  .halftone {
+    background-image: radial-gradient(circle, #0f0f0f 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.06;
+  }
+
+  /* Comic input */
+  .input-field {
+    @apply w-full bg-white border-2 border-black/80 rounded-xl px-4 py-3
+           text-gray-900 placeholder-gray-400
+           focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-200
+           transition-all duration-150 text-sm font-medium;
+  }
+
+  /* Primary button — yellow comic style */
+  .btn-primary {
+    @apply w-full py-3 font-bold text-sm rounded-xl text-black
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: #FACC15;
+    border: 2px solid #0f0f0f;
+    box-shadow: 3px 3px 0px #0f0f0f;
+  }
+  .btn-primary:not(:disabled):hover {
+    box-shadow: 5px 5px 0px #0f0f0f;
+    transform: translate(-1px, -1px);
+  }
+  .btn-primary:not(:disabled):active {
+    box-shadow: 1px 1px 0px #0f0f0f;
+    transform: translate(2px, 2px);
+  }
+
+  /* Speech bubble badge */
+  .badge-comic {
+    @apply inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border-2 border-black;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #EF4444, #FACC15);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}

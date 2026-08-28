@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: "file:./prisma/data/dev.db"
+      JWT_SECRET: "change-this-to-a-random-secret-minimum-32-chars"
+      JWT_EXPIRES_IN: "7d"
+      PORT: "3001"
+      CORS_ORIGIN: "http://localhost:3000"
+      NODE_ENV: "production"
+    volumes:
+      # Persist the SQLite database file outside the container
+      - db_data:/app/prisma/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:3001/api/v1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
