@@ -1,16 +1,16 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import 'dotenv/config';
 
-import authRouter from './modules/auth/auth.routes';
-import sessionsRouter from './modules/sessions/sessions.routes';
-import registrationsRouter from './modules/registrations/registrations.routes';
-import adminRouter from './modules/admin/admin.routes';
+import apiRouter from './router';
 import { errorMiddleware } from './middleware/error.middleware';
 
 const app = express();
+
+// Trust the first proxy hop so req.ip resolves correctly for rate limiting.
+// false = direct connection (dev), 1 = behind one proxy (production nginx/LB).
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
 
 // Security headers
 app.use(helmet({ crossOriginEmbedderPolicy: false, contentSecurityPolicy: false }));
@@ -26,38 +26,13 @@ app.use(cors({
 // Body parsing
 app.use(express.json({ limit: '10kb' }));
 
-// General rate limiting
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later', code: 'RATE_LIMITED' },
-});
-
-// Strict rate limiting for auth routes
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many auth attempts, please try again later', code: 'RATE_LIMITED' },
-});
-
-app.use('/api/v1', apiLimiter);
-app.use('/api/v1/auth/login', authLimiter);
-app.use('/api/v1/auth/register', authLimiter);
-
-// Health check
+// Health check (outside rate limiter)
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Routes
-app.use('/api/v1/auth', authRouter);
-app.use('/api/v1/sessions', sessionsRouter);
-app.use('/api/v1/registrations', registrationsRouter);
-app.use('/api/v1/admin', adminRouter);
+// All API routes — rate limiting is handled inside the router
+app.use('/api/v1', apiRouter);
 
 // 404 handler
 app.use('*', (req, res) => {
